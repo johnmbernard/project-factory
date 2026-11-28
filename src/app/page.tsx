@@ -20,7 +20,7 @@ export default async function HomePage() {
               Proposal factory → delivery backlog
             </p>
             <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl md:text-6xl">
-              Forgeplan
+              Project Factory
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Take a reviewed technical plan and estimate from proposal-factory,

@@ -35,8 +35,22 @@ function stamp() {
 }
 
 export async function POST(request: NextRequest, context: Ctx) {
-  const { id: planId } = await context.params;
-  const plan = await getPlan(planId);
+  let planId: string;
+  try {
+    ({ id: planId } = await context.params);
+  } catch {
+    return NextResponse.json({ error: "Invalid plan id" }, { status: 400 });
+  }
+
+  let plan;
+  try {
+    plan = await getPlan(planId);
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Invalid plan")) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    throw error;
+  }
   if (!plan) {
     return NextResponse.json({ error: "Plan not found" }, { status: 404 });
   }

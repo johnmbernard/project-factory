@@ -8,7 +8,12 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function PlanPage({ params }: Props) {
   const { id } = await params;
-  const plan = await getPlan(id);
+  let plan;
+  try {
+    plan = await getPlan(id);
+  } catch {
+    notFound();
+  }
   if (!plan) notFound();
   return <PlanWorkspace initialPlan={plan} />;
 }

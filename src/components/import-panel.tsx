@@ -55,9 +55,9 @@ export function ImportPanel() {
           Import a proposal-factory plan
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Drop in the technical plan JSON and optional estimate. Forgeplan maps
-          components to epics, named size items to features, and spins up stories
-          teams can move across the board.
+          Drop in the technical plan JSON and optional estimate. Project Factory
+          maps components to epics, named size items to features, and spins up
+          stories teams can move across the board.
         </p>
       </div>
 

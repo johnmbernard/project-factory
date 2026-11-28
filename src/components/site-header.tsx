@@ -13,7 +13,7 @@ export function SiteHeader({
         <div className="min-w-0">
           <Link href="/" className="group inline-flex items-baseline gap-2">
             <span className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              Forgeplan
+              Project Factory
             </span>
             <span className="hidden text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground sm:inline">
               from proposal to backlog

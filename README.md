@@ -1,4 +1,4 @@
-# Forgeplan
+# Project Factory
 
 Turns a [proposal-factory](https://github.com/johnmbernard/proposal-factory) technical plan (and optional estimate) into an editable product plan: epics, features, stories, and a delivery timeline teams can work from.
 

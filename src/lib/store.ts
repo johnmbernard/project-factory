@@ -9,14 +9,34 @@ import type {
   Story,
 } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data", "plans");
+const DATA_DIR = path.resolve(process.cwd(), "data", "plans");
+
+/** Only plain UUIDs are accepted as plan file ids. */
+const PLAN_ID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function assertSafePlanId(id: string): string {
+  if (typeof id !== "string" || !PLAN_ID_RE.test(id)) {
+    throw new Error("Invalid plan id");
+  }
+  return id;
+}
 
 async function ensureDir() {
   await fs.mkdir(DATA_DIR, { recursive: true });
 }
 
 function planPath(id: string) {
-  return path.join(DATA_DIR, `${id}.json`);
+  const safeId = assertSafePlanId(id);
+  const resolved = path.resolve(DATA_DIR, `${safeId}.json`);
+  if (path.dirname(resolved) !== DATA_DIR) {
+    throw new Error("Invalid plan path");
+  }
+  return resolved;
+}
+
+function isInvalidIdError(error: unknown) {
+  return error instanceof Error && error.message.startsWith("Invalid plan");
 }
 
 export async function listPlans(): Promise<PlanSummary[]> {
@@ -26,8 +46,10 @@ export async function listPlans(): Promise<PlanSummary[]> {
 
   for (const file of files) {
     if (!file.endsWith(".json")) continue;
+    const id = file.slice(0, -".json".length);
+    if (!PLAN_ID_RE.test(id)) continue;
     try {
-      const raw = await fs.readFile(path.join(DATA_DIR, file), "utf8");
+      const raw = await fs.readFile(planPath(id), "utf8");
       const plan = JSON.parse(raw) as ProductPlan;
       summaries.push({
         id: plan.id,
@@ -54,13 +76,15 @@ export async function getPlan(id: string): Promise<ProductPlan | null> {
   try {
     const raw = await fs.readFile(planPath(id), "utf8");
     return JSON.parse(raw) as ProductPlan;
-  } catch {
+  } catch (error) {
+    if (isInvalidIdError(error)) throw error;
     return null;
   }
 }
 
 export async function savePlan(plan: ProductPlan): Promise<ProductPlan> {
   await ensureDir();
+  assertSafePlanId(plan.id);
   const next = { ...plan, updatedAt: new Date().toISOString() };
   await fs.writeFile(planPath(plan.id), JSON.stringify(next, null, 2), "utf8");
   return next;
@@ -70,7 +94,8 @@ export async function deletePlan(id: string): Promise<boolean> {
   try {
     await fs.unlink(planPath(id));
     return true;
-  } catch {
+  } catch (error) {
+    if (isInvalidIdError(error)) throw error;
     return false;
   }
 }

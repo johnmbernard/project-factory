@@ -124,8 +124,43 @@ function teamForComponent(component: ProposalComponent): string {
   return "Product Engineering";
 }
 
+export const IMPORT_LIMITS = {
+  maxComponents: 80,
+  maxNamedItemsPerComponent: 120,
+  maxNamedItemsTotal: 2500,
+} as const;
+
+export function assertImportWithinLimits(plan: ProposalBundle["plan"]) {
+  if (!Array.isArray(plan.components)) {
+    throw new Error("A technical plan with components is required.");
+  }
+  if (plan.components.length > IMPORT_LIMITS.maxComponents) {
+    throw new Error(
+      `Plans may include at most ${IMPORT_LIMITS.maxComponents} components.`
+    );
+  }
+
+  let namedTotal = 0;
+  for (const component of plan.components) {
+    const named = collectNamed(component);
+    if (named.length > IMPORT_LIMITS.maxNamedItemsPerComponent) {
+      throw new Error(
+        `Each component may include at most ${IMPORT_LIMITS.maxNamedItemsPerComponent} named size items.`
+      );
+    }
+    namedTotal += named.length;
+  }
+
+  if (namedTotal > IMPORT_LIMITS.maxNamedItemsTotal) {
+    throw new Error(
+      `Plans may include at most ${IMPORT_LIMITS.maxNamedItemsTotal} named size items.`
+    );
+  }
+}
+
 export function generateProductPlan(bundle: ProposalBundle): ProductPlan {
   const plan = bundle.plan;
+  assertImportWithinLimits(plan);
   const estimate = bundle.estimate ?? null;
   const startDate =
     bundle.startDate || formatISO(new Date(), { representation: "date" });

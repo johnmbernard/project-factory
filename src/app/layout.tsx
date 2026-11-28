@@ -20,7 +20,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Forgeplan",
+  title: "Project Factory",
   description:
     "Turn proposal-factory technical plans into editable product plans, timelines, and team stories.",
 };
