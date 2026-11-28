@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: oklch(0.985 0.01 210);
+    --foreground: oklch(0.22 0.03 240);
+    --card: oklch(0.995 0.005 210 / 0.86);
+    --card-foreground: oklch(0.22 0.03 240);
+    --popover: oklch(0.995 0.005 210);
+    --popover-foreground: oklch(0.22 0.03 240);
+    --primary: oklch(0.42 0.09 220);
+    --primary-foreground: oklch(0.98 0.01 210);
+    --secondary: oklch(0.94 0.02 200);
+    --secondary-foreground: oklch(0.28 0.04 230);
+    --muted: oklch(0.95 0.015 210);
+    --muted-foreground: oklch(0.48 0.03 230);
+    --accent: oklch(0.78 0.12 75);
+    --accent-foreground: oklch(0.28 0.05 70);
+    --destructive: oklch(0.55 0.2 25);
+    --border: oklch(0.88 0.02 220);
+    --input: oklch(0.9 0.02 220);
+    --ring: oklch(0.55 0.08 220);
+    --radius: 0.7rem;
+    --ink: oklch(0.22 0.03 240);
+    --panel: oklch(0.99 0.008 210 / 0.78);
+    --lane: oklch(0.96 0.015 205);
+    --path: oklch(0.58 0.11 220);
+    --ember: oklch(0.74 0.14 70);
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    color: var(--foreground);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, oklch(0.92 0.04 200 / 0.7), transparent 55%),
+      radial-gradient(900px 500px at 90% 0%, oklch(0.93 0.05 80 / 0.55), transparent 50%),
+      linear-gradient(180deg, oklch(0.985 0.012 210), oklch(0.965 0.018 205));
+    min-height: 100vh;
+  }
+
+  html {
+    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  .panel-surface {
+    background: var(--panel);
+    border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .grain {
+    background-image:
+      linear-gradient(oklch(0.35 0.03 230 / 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(0.35 0.03 230 / 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}

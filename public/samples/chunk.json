@@ -1,0 +1,84 @@
+{
+  "rfp_title": "Proposal Factory",
+  "sow_features": [
+    {
+      "id": "R1",
+      "title": "Ingest a SoW or RFP",
+      "description": "Accept PDF, Word, or plain text and extract the document text.",
+      "rfp_excerpts": [
+        "The system shall accept a Statement of Work or RFP as PDF, Word, or plain text and extract its text."
+      ],
+      "category": "functional",
+      "notes": "",
+      "section": "Statement of Work"
+    },
+    {
+      "id": "R2",
+      "title": "List response items for review",
+      "description": "List the high-level features and obligations a proposal must address, each with a source excerpt, before anything is sized.",
+      "rfp_excerpts": [
+        "The system shall list the high-level features and obligations a proposal must address."
+      ],
+      "category": "functional",
+      "notes": "",
+      "section": "Statement of Work"
+    },
+    {
+      "id": "R3",
+      "title": "Draft a technical plan for human review",
+      "description": "Turn the reviewed items into components, a written approach, dependencies, and named features, interfaces, data stores, data flows, and external systems. A person edits the plan before an estimate is accepted.",
+      "rfp_excerpts": [
+        "A person shall edit the plan before an estimate is accepted."
+      ],
+      "category": "functional",
+      "notes": "Size counts are part of the plan, not of the SoW.",
+      "section": "Statement of Work"
+    },
+    {
+      "id": "R4",
+      "title": "Estimate from the saved plan",
+      "description": "Compute effort and calendar from the knowledge-base tables using the saved plan only. Coding work may be shortened by adding staff.",
+      "rfp_excerpts": [
+        "From the saved plan only, the system shall compute effort and calendar from the published knowledge-base tables."
+      ],
+      "category": "functional",
+      "notes": "",
+      "section": "Statement of Work"
+    },
+    {
+      "id": "R5",
+      "title": "Show the basis and recompute on edit",
+      "description": "Show the critical path and the table row behind each number. Editing a size count recomputes without another model call and without re-reading the SoW.",
+      "rfp_excerpts": [
+        "Editing a size count shall recompute the estimate without another model call and without re-reading this document."
+      ],
+      "category": "functional",
+      "notes": "",
+      "section": "Statement of Work"
+    }
+  ],
+  "imposed_components": [],
+  "proposal_instructions": {
+    "present": false,
+    "summary": "No proposal submission instructions were found in this Statement of Work.",
+    "volumes": [],
+    "format_rules": [],
+    "submission_artifacts": [],
+    "evaluation_criteria": [],
+    "deadlines": [],
+    "rfp_excerpts": [],
+    "notes": ""
+  },
+  "log": [
+    "R1 is a feature because Ingest says the system shall accept a Statement of Work or RFP as PDF, Word, or plain text and extract its text.",
+    "R2 is a feature because Response items says the system shall list the high-level features and obligations, keep a short excerpt, and have a person review that list before anything is sized.",
+    "R3 is a feature because Technical plan says the system shall draft components, a written approach, dependencies, and named lists, and a person shall edit the plan before an estimate is accepted.",
+    "R4 is a feature because Estimate says the system shall compute effort and calendar from the saved plan only, and that coding work may be shortened by adding staff.",
+    "R5 is a feature because Estimate also says the estimate shall show the critical path and recompute when a size count changes, without another model call and without re-reading this document.",
+    "Imposed components are empty. Bounds says this delivery does not include an Authority to Operate package, a new cloud boundary, or a new DevSecOps pipeline, so those are exclusions rather than work to perform.",
+    "Performer-paid resources are empty. The document never says the contractor must buy a license, compute, storage, or tokens.",
+    "Government-furnished charges are empty. Nothing is described as furnished or provided by the government.",
+    "AI policy is unspecified. The document does not prohibit generative AI and does not name an allow-list of models.",
+    "Proposal instructions are absent. This Statement of Work does not include instructions to offerors, a page limit, evaluation criteria, or an oral presentation."
+  ]
+}

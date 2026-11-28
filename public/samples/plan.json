@@ -1,0 +1,666 @@
+{
+  "plan_title": "Proposal Factory technical plan",
+  "source_chunk": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+  ],
+  "project_type": "business_application",
+  "government_ffp": false,
+  "limited_experience": false,
+  "staffing_assumption": 2,
+  "components": [
+    {
+      "id": "C1",
+      "name": "Document ingest",
+      "satisfies": [
+        "R1"
+      ],
+      "type": "coding",
+      "approach": "The API accepts the uploaded Statement of Work in the request and extracts text before anything is sized. PDF files go through a PDF text extractor, Word files through a DOCX extractor, and plain text or Markdown is decoded as UTF-8. Text from each file is concatenated, in upload order, into one document string for the chunker. This component does not classify requirements, call a model, or write a database. Uploaded bytes live only for the request. An empty extraction is returned as an error so a blank document never becomes a plan.",
+      "features": [
+        {
+          "title": "PDF text extraction",
+          "description": "Read the text layer of an uploaded PDF, including later pages."
+        },
+        {
+          "title": "Word text extraction",
+          "description": "Read the body of a DOCX file and drop Word formatting."
+        },
+        {
+          "title": "Plain text decode",
+          "description": "Decode a .txt upload as UTF-8 and keep the wording as written."
+        },
+        {
+          "title": "Markdown decode",
+          "description": "Decode a .md upload as UTF-8 without rendering it."
+        },
+        {
+          "title": "Reject an empty extract",
+          "description": "Fail the request when every file yields blank text."
+        },
+        {
+          "title": "Concatenate files in order",
+          "description": "Join each file's text in upload order with a blank line between files."
+        },
+        {
+          "title": "Report the failing file",
+          "description": "Name the file that could not be read instead of failing the whole batch silently."
+        },
+        {
+          "title": "Reject an unsupported type",
+          "description": "Refuse a file that is not PDF, DOCX, TXT, or MD."
+        },
+        {
+          "title": "Cap the batch at ten files",
+          "description": "Stop a request that attaches more than ten files."
+        },
+        {
+          "title": "Accept a single file",
+          "description": "Treat a one-file upload the same way as a batch of one."
+        },
+        {
+          "title": "Strip a leading BOM",
+          "description": "Remove a byte-order mark so the first characters are not corrupted."
+        },
+        {
+          "title": "Preserve paragraph breaks",
+          "description": "Keep blank lines from PDF and Word so later chunking can see sections."
+        },
+        {
+          "title": "Skip a PDF page with no text",
+          "description": "Continue past a scanned page that has no text layer."
+        },
+        {
+          "title": "Ignore DOCX images",
+          "description": "Drop embedded pictures and keep the surrounding words."
+        },
+        {
+          "title": "Return the character count",
+          "description": "Include how many characters were extracted so a reviewer can see the document was read."
+        }
+      ],
+      "interfaces": [
+        {
+          "title": "Multipart upload",
+          "description": "POST /api/chunk accepts up to ten PDF, DOCX, or text files in one request."
+        },
+        {
+          "title": "Raw text body",
+          "description": "The same route accepts a JSON text field when the caller already has the document as a string."
+        }
+      ],
+      "data_stores": [
+        {
+          "title": "Request-scoped upload buffer",
+          "description": "File bytes are held only until extraction finishes and are not written to a database."
+        }
+      ],
+      "data_flows": [
+        {
+          "title": "Files to one document string",
+          "description": "Each file's bytes are extracted and concatenated, in upload order, into one string."
+        },
+        {
+          "title": "Document string to the chunker",
+          "description": "The extracted text is passed in memory to the response-item step."
+        }
+      ],
+      "external_systems": [],
+      "crashable": true,
+      "depends_on": [],
+      "notes": "The upload buffer is request-scoped. Extraction runs in-process, so there is no external system."
+    },
+    {
+      "id": "C2",
+      "name": "Chunker and plan drafter",
+      "satisfies": [
+        "R2",
+        "R3"
+      ],
+      "type": "coding",
+      "approach": "Two model calls turn the extracted document into a reviewable plan. The first call reads the document text and returns response items, each with an excerpt. The second call reads only the reviewed chunk and drafts components, an approach, and one named item per elementary behavior, interface, store, flow, and external system. Several behaviors do not share a title. The model does not price the work. The draft is not an estimate until a person saves it. This component does not compute effort or calendar. It depends on document ingest for the document string.",
+      "features": [
+        {
+          "title": "Extract response items",
+          "description": "Ask the model for the distinct items a technical proposal must address."
+        },
+        {
+          "title": "Group related requirements",
+          "description": "Combine requirements that belong to one answer instead of listing every sentence."
+        },
+        {
+          "title": "Drop legal boilerplate",
+          "description": "Skip terms that create no deliverable."
+        },
+        {
+          "title": "Assign a category",
+          "description": "Mark each item functional, security, management, or other."
+        },
+        {
+          "title": "Assign a stable id",
+          "description": "Number response items R1, R2, and so on in document order."
+        },
+        {
+          "title": "Keep a source excerpt",
+          "description": "Store a short quote from the document on each response item."
+        },
+        {
+          "title": "Draft component names",
+          "description": "Turn the reviewed items into buildable component names."
+        },
+        {
+          "title": "Write the approach",
+          "description": "Write several sentences on what the component builds, how, and what it excludes."
+        },
+        {
+          "title": "Name each feature",
+          "description": "List elementary behaviors as separate features, not one feature per component."
+        },
+        {
+          "title": "Name each interface",
+          "description": "List each API, screen, or call as its own interface."
+        },
+        {
+          "title": "Name each data store",
+          "description": "List each body of data the component keeps."
+        },
+        {
+          "title": "Name each data flow",
+          "description": "List each movement of data from one place to another."
+        },
+        {
+          "title": "Name each external system",
+          "description": "List each system outside this application that the component calls."
+        },
+        {
+          "title": "Propose dependencies",
+          "description": "Record which components must finish before another can start."
+        },
+        {
+          "title": "Set obligation flags",
+          "description": "Turn ATO, pipeline, and zero-trust work in the approach into plan flags."
+        },
+        {
+          "title": "Leave unused flags off",
+          "description": "Use false and none when the approach does not include that obligation."
+        },
+        {
+          "title": "Cite satisfied items",
+          "description": "Point each component at the response-item ids it covers."
+        },
+        {
+          "title": "Mark the plan as a draft",
+          "description": "Return the plan for a person to edit before any estimate is accepted."
+        },
+        {
+          "title": "Parse model JSON",
+          "description": "Read a single JSON object from the model message."
+        },
+        {
+          "title": "Strip a code fence",
+          "description": "Remove a markdown fence when the model wraps the JSON."
+        },
+        {
+          "title": "Fail on non-JSON",
+          "description": "Return an error when the model message is not valid JSON."
+        },
+        {
+          "title": "Refuse to price a chunk",
+          "description": "The plan route returns a plan only and does not call the calculator."
+        },
+        {
+          "title": "Send the chunker schema",
+          "description": "Include the response-item schema in the chunker prompt."
+        },
+        {
+          "title": "Send the plan schema",
+          "description": "Include the named-item schema in the plan prompt."
+        },
+        {
+          "title": "Keep the draft temperature low",
+          "description": "Call the model at low temperature so a second draft of the same chunk stays close to the first."
+        }
+      ],
+      "interfaces": [
+        {
+          "title": "POST /api/chunk",
+          "description": "Takes extracted document text, or the uploaded files, and returns response items."
+        },
+        {
+          "title": "POST /api/plan",
+          "description": "Takes the reviewed chunk and returns a draft technical plan."
+        },
+        {
+          "title": "Model request",
+          "description": "A chat-completions call carrying the chunker or plan prompt."
+        },
+        {
+          "title": "Model JSON response",
+          "description": "The message content is parsed as the chunk or the plan and returned to the caller."
+        }
+      ],
+      "data_stores": [
+        {
+          "title": "Reviewed chunk in the browser",
+          "description": "Response items stay on the page so a person can read them before a plan is drafted."
+        },
+        {
+          "title": "Draft plan in the browser",
+          "description": "The technical plan stays on the page so a person can edit titles and descriptions."
+        }
+      ],
+      "data_flows": [
+        {
+          "title": "Document text to response items",
+          "description": "The string from document ingest is sent to the model and comes back as the chunk."
+        },
+        {
+          "title": "Reviewed chunk to draft plan",
+          "description": "The saved response items are sent to the model and come back as the plan."
+        },
+        {
+          "title": "Model text to JSON",
+          "description": "The completion string is parsed into the chunk or the plan."
+        },
+        {
+          "title": "Response items onto components",
+          "description": "Each component records the response-item ids it satisfies."
+        }
+      ],
+      "external_systems": [
+        {
+          "title": "xAI Grok API",
+          "description": "Both model calls use the chat-completions endpoint. The chunker requests grok-3, which is routed to grok-4.3."
+        }
+      ],
+      "crashable": true,
+      "depends_on": [
+        "C1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C3",
+      "name": "Plan calculator",
+      "satisfies": [
+        "R4"
+      ],
+      "type": "coding",
+      "approach": "A Python function reads the saved technical plan and the CSV knowledge base and returns effort, calendar, roles, and cost. Size is the count of named features, interfaces, data stores, data flows, and external systems. Productivity comes from the project-type row. The AI factor applies only when the component is coding and crashable. Obligation flags select calendar ranges, and adding staff does not shorten those ranges. The critical path follows depends_on. The overall proposal buffer is applied after the roll-up. This component does not call a model and does not read the Statement of Work.",
+      "features": [
+        {
+          "title": "Count named features",
+          "description": "Weight each named feature as 4 size units."
+        },
+        {
+          "title": "Count named interfaces",
+          "description": "Weight each named interface as 5 size units."
+        },
+        {
+          "title": "Count named data stores",
+          "description": "Weight each named data store as 7 size units."
+        },
+        {
+          "title": "Count named data flows",
+          "description": "Weight each named data flow as 3 size units."
+        },
+        {
+          "title": "Count named external systems",
+          "description": "Weight each named external system as 6 size units."
+        },
+        {
+          "title": "Prefer the named list",
+          "description": "Ignore a bare feature count when the feature list is present."
+        },
+        {
+          "title": "Allow a function-point override",
+          "description": "Use reviewer-supplied function points when that field is set, instead of the lists."
+        },
+        {
+          "title": "Look up business-application productivity",
+          "description": "Use the midpoint of the business-application person-months per 1,000 function points."
+        },
+        {
+          "title": "Look up real-time productivity",
+          "description": "Use the higher real-time or embedded row when the plan selects that project type."
+        },
+        {
+          "title": "Look up platform productivity",
+          "description": "Use the infrastructure or data-platform row when the plan selects that project type."
+        },
+        {
+          "title": "Apply the coding slice",
+          "description": "Take 0.60 of size-based effort as the implementation slice on a coding component."
+        },
+        {
+          "title": "Apply the AI factor",
+          "description": "Multiply that slice by the 0.25 AI midpoint only when the component is coding and crashable."
+        },
+        {
+          "title": "Skip AI on integration",
+          "description": "Leave integration effort at the full size-based figure."
+        },
+        {
+          "title": "Skip AI on platform work",
+          "description": "Leave platform effort at the full size-based figure."
+        },
+        {
+          "title": "Skip AI when coding is not crashable",
+          "description": "Keep the coding slice and do not apply the AI factor."
+        },
+        {
+          "title": "Convert person-months to weeks",
+          "description": "Use 4.3 weeks per person-month."
+        },
+        {
+          "title": "Shorten crashable work with staff",
+          "description": "Divide a crashable calendar by the component staff or the plan staffing assumption."
+        },
+        {
+          "title": "Hold a non-crashable calendar",
+          "description": "Divide non-crashable component effort by one person, not by added staff."
+        },
+        {
+          "title": "Price a traditional ATO",
+          "description": "Use the traditional net-new ATO row when the plan requires that path."
+        },
+        {
+          "title": "Price reciprocity or continuous ATO",
+          "description": "Use the matching shorter ATO row when the plan selects it."
+        },
+        {
+          "title": "Price a pipeline obligation",
+          "description": "Use the adapt or build row when the plan's pipeline flag is set."
+        },
+        {
+          "title": "Price zero trust",
+          "description": "Use the zero-trust calendar row when the plan requires it or sets a moderate or high baseline."
+        },
+        {
+          "title": "Build the critical path",
+          "description": "Schedule each component after the ones it depends on."
+        },
+        {
+          "title": "Reject a cycle",
+          "description": "Fail the estimate when dependencies loop."
+        },
+        {
+          "title": "Reject an unknown dependency",
+          "description": "Fail the estimate when depends_on names a missing component."
+        },
+        {
+          "title": "Take the longer calendar",
+          "description": "The project calendar is the longer of the critical path and any obligation."
+        },
+        {
+          "title": "Apply the roll-up buffer",
+          "description": "Add the midpoint of the 5 to 15 percent overall proposal buffer after the component total."
+        },
+        {
+          "title": "Leave government FFP unused",
+          "description": "Do not apply the requirements-volatility row unless the plan is marked government FFP."
+        },
+        {
+          "title": "Map type to a role",
+          "description": "Coding and other map to a full-stack developer. Integration and platform map to a platform engineer."
+        },
+        {
+          "title": "Price labor and tokens",
+          "description": "Price person-months from the public annual wage and token counts from the public model rate."
+        }
+      ],
+      "interfaces": [
+        {
+          "title": "Plan on stdin",
+          "description": "calculator.py reads one JSON plan from standard input."
+        },
+        {
+          "title": "Estimate on stdout",
+          "description": "The process prints one JSON estimate, or an error and a non-zero exit."
+        }
+      ],
+      "data_stores": [
+        {
+          "title": "Productivity table",
+          "description": "productivity_rates.csv supplies person-months per 1,000 function points and the AI factor."
+        },
+        {
+          "title": "Calendar tables",
+          "description": "security_ato.csv and deployment_devsecops.csv supply obligation effort and calendar ranges."
+        },
+        {
+          "title": "Contingency table",
+          "description": "risk_contingency.csv supplies the roll-up buffer and the rows that stay unused."
+        },
+        {
+          "title": "Price tables",
+          "description": "salaries.csv and resource_prices.csv supply the wage and the token rate."
+        }
+      ],
+      "data_flows": [
+        {
+          "title": "Plan JSON to component results",
+          "description": "Each component's named items become a size, an effort, and a calendar."
+        },
+        {
+          "title": "Obligation flags to calendar ranges",
+          "description": "ATO and pipeline flags on the plan select table rows. The SoW is not opened."
+        },
+        {
+          "title": "Role effort to labor cost",
+          "description": "Person-months times the monthly wage from the salary table."
+        },
+        {
+          "title": "Resource quantities to token cost",
+          "description": "Token counts on the plan times the published price per million tokens."
+        },
+        {
+          "title": "Item titles into the basis",
+          "description": "The basis text names the features and other items that were counted."
+        },
+        {
+          "title": "Durations into the critical path",
+          "description": "Each component's weeks are scheduled from its dependencies."
+        }
+      ],
+      "external_systems": [],
+      "crashable": true,
+      "depends_on": [
+        "C2"
+      ],
+      "notes": "No external system: the calculator does not call the network."
+    },
+    {
+      "id": "C4",
+      "name": "Review screen",
+      "satisfies": [
+        "R3",
+        "R5"
+      ],
+      "type": "coding",
+      "approach": "The page has three steps. It shows the response items, then the technical plan with the approach and every named size item, then the estimate. A person can edit a title or description, add or remove an item, or split a component. Estimating posts only the plan JSON. The Statement of Work can stay on the page and is not part of that request. The screen depends on the calculator for the estimate shape and on the drafter for the chunk and the draft plan.",
+      "features": [
+        {
+          "title": "Show response items",
+          "description": "List each chunk item with its id, title, category, and description."
+        },
+        {
+          "title": "Load the worked example",
+          "description": "Fetch the hand-written SoW, chunk, and plan without a model call."
+        },
+        {
+          "title": "Upload source files",
+          "description": "Send PDF, DOCX, or text files to the chunk route."
+        },
+        {
+          "title": "Edit the approach",
+          "description": "Change the component's build description in a text area."
+        },
+        {
+          "title": "Edit an item title",
+          "description": "Change the short name of a feature, interface, store, flow, or external system."
+        },
+        {
+          "title": "Edit an item description",
+          "description": "Change the one-sentence description of a named size item."
+        },
+        {
+          "title": "Add a size item",
+          "description": "Append a blank feature, interface, store, flow, or external system."
+        },
+        {
+          "title": "Remove a size item",
+          "description": "Drop one named item so the next estimate counts one fewer."
+        },
+        {
+          "title": "Split a component",
+          "description": "Divide the named items between the original component and a new one."
+        },
+        {
+          "title": "Remove a component",
+          "description": "Drop a component and its items from the plan."
+        },
+        {
+          "title": "Add a component",
+          "description": "Append an empty component the reviewer can fill in."
+        },
+        {
+          "title": "Edit dependencies",
+          "description": "Type the component ids that must finish first."
+        },
+        {
+          "title": "Toggle crashable",
+          "description": "Mark whether added staff may shorten that component's calendar."
+        },
+        {
+          "title": "Recompute after an edit",
+          "description": "Post the plan again when a title, description, or approach field blurs."
+        },
+        {
+          "title": "Recompute when crashable changes",
+          "description": "Post the plan immediately when the crashable box changes."
+        },
+        {
+          "title": "Show effort and path",
+          "description": "Display person-months, critical-path weeks, and the component order."
+        },
+        {
+          "title": "Show roles and labor",
+          "description": "Display the role count and the labor dollars."
+        },
+        {
+          "title": "Show contingency",
+          "description": "Display the extra person-months and each unused contingency row."
+        },
+        {
+          "title": "Show tokens and total",
+          "description": "Display token cost and the total of labor, contingency, and tokens."
+        },
+        {
+          "title": "Keep the SoW off the estimate",
+          "description": "Leave the SoW text on the page and do not include it in the estimate request."
+        }
+      ],
+      "interfaces": [
+        {
+          "title": "Worked-example fetch",
+          "description": "GET /api/examples/proposal-factory returns the SoW, chunk, plan, and expected numbers."
+        },
+        {
+          "title": "Estimate request",
+          "description": "POST /api/estimate sends the plan JSON and nothing from the SoW."
+        },
+        {
+          "title": "File picker",
+          "description": "The chunk step accepts PDF, DOCX, and text files."
+        },
+        {
+          "title": "Component editor",
+          "description": "One card per component shows the approach and the five named lists."
+        },
+        {
+          "title": "Estimate summary",
+          "description": "Shows person-months, critical-path weeks, labor, contingency, tokens, and the total."
+        },
+        {
+          "title": "Contingency notes",
+          "description": "Lists unused contingency rows and why each one was not applied."
+        }
+      ],
+      "data_stores": [
+        {
+          "title": "Page state for the plan",
+          "description": "The browser keeps the chunk, the edited plan, and the latest estimate until reload."
+        }
+      ],
+      "data_flows": [
+        {
+          "title": "Example payload into the page",
+          "description": "The worked example fills the chunk and the plan without drafting."
+        },
+        {
+          "title": "Edited plan to the estimate route",
+          "description": "The current plan JSON is posted. The SoW string stays local."
+        },
+        {
+          "title": "Estimate JSON into the summary",
+          "description": "Effort, path, roles, and cost replace the previous summary."
+        },
+        {
+          "title": "Size-item edit into the plan",
+          "description": "A title or description change updates that item before the next recompute."
+        }
+      ],
+      "external_systems": [],
+      "crashable": true,
+      "depends_on": [
+        "C3"
+      ],
+      "notes": ""
+    }
+  ],
+  "obligations": {
+    "ato_required": false,
+    "ato_path": null,
+    "devsecops_pipeline": "none",
+    "zero_trust_alignment": false,
+    "security_baseline": "low"
+  },
+  "resources": [
+    {
+      "id": "RES1",
+      "kind": "ai_tokens",
+      "name": "Chunk model call",
+      "model": "grok-4.3",
+      "input_tokens": 4000,
+      "output_tokens": 1200,
+      "satisfies": [
+        "R2"
+      ]
+    },
+    {
+      "id": "RES2",
+      "kind": "ai_tokens",
+      "name": "Plan draft model call",
+      "model": "grok-4.3",
+      "input_tokens": 5000,
+      "output_tokens": 2000,
+      "satisfies": [
+        "R3"
+      ]
+    }
+  ],
+  "log": [
+    "C1 Document ingest is a coding component for R1. Its named features, interfaces, stores, and flows are the size. It depends on nothing because extraction is the first step.",
+    "C2 Chunker and plan drafter is a coding component for R2 and R3, the two model calls that turn extracted text into a plan a person can edit. It depends on C1 for the document text. Its named lists are the size.",
+    "C3 Plan calculator is a coding component for R4. It reads the saved plan and the knowledge-base tables and does not call a model. It depends on C2. Its named lists are the size.",
+    "C4 Review screen is a coding component for R3 and R5, the place a person edits the plan and sees the basis of the estimate. It depends on C3.",
+    "There is no table-priced component. The chunk has no imposed delivery work, and Bounds excludes an ATO package, a new cloud boundary, and a new pipeline, so those obligation flags stay off.",
+    "AI assistance stays on. The chunk does not prohibit generative AI.",
+    "Two token charges are listed, one for the chunk call and one for the plan draft. The Statement of Work does not state a token count, so the counts on those rows are assumptions a reviewer should check.",
+    "Skipped resources are empty. The document does not name a government-furnished charge."
+  ]
+}

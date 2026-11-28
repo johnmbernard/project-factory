@@ -1,0 +1,31 @@
+{
+  "arithmetic": "Named items set the size. Weights 4/5/7/3/6. C1 83, C2 152, C3 176, C4 129, total 540. Size-based effort is size/1000 * 11.5, half-up to 0.01 PM, then split by phase_shares.csv coding_ai_on. Each component has a data store, so the build role is the data engineer. Four functional components and no imposed row split manage 0.70 project manager and 0.30 product manager. Weeks are shape plus build plus verify. Build weeks use 2 staff. Contingency is the 10% midpoint of the 5-15% overall buffer, spread across roles.",
+  "weighted_size": 540,
+  "total_effort_pm": 6.2,
+  "calendar_weeks": 18.06,
+  "critical_path": ["C1", "C2", "C3", "C4"],
+  "windows": {
+    "C1": [0.0, 2.8],
+    "C2": [2.8, 7.92],
+    "C3": [7.92, 13.81],
+    "C4": [13.81, 18.06]
+  },
+  "components": {
+    "C1": {"effort_pm": 0.95, "calendar_weeks": 2.8},
+    "C2": {"effort_pm": 1.75, "calendar_weeks": 5.12},
+    "C3": {"effort_pm": 2.02, "calendar_weeks": 5.89},
+    "C4": {"effort_pm": 1.48, "calendar_weeks": 4.25}
+  },
+  "roles": {
+    "architect": 1.0,
+    "data_engineer": 2.0,
+    "product_manager": 0.11,
+    "project_manager": 0.27,
+    "security_engineer": 1.0
+  },
+  "labor_cost_usd": 58974.21,
+  "contingency_extra_effort_pm": 0.62,
+  "resource_cost_usd": 0.02,
+  "total_cost_usd": 64853.88,
+  "unused_contingency": ["requirements_volatility", "environment_or_ato_path", "team_or_domain_experience"]
+}
